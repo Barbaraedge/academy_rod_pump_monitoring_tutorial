@@ -6,7 +6,7 @@ monitoring stack for a simulated oil well with a sucker-rod (beam) pump on a
 Barbara Edge Node: data acquisition over Modbus TCP, fault detection at the
 edge, storage in InfluxDB and a Grafana dashboard with the dynamometer card.
 
-Follow the tutorial at <https://academy.barbara.tech/guides/oil-and-gas/rod-pump-well-monitoring/>.
+Follow the tutorial at <https://academy.barbara.tech/guides/oil-and-gas/rod-pump-well-monitoring/overview/>.
 
 ## Contents
 
