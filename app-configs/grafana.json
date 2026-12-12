@@ -1,0 +1,722 @@
+{
+  "grafana": {
+    "defaultDashboards": [
+      {
+        "title": "Pad 01 — Rod pump",
+        "uid": "acme-pad01-pumping",
+        "tags": [
+          "oil-gas",
+          "rod-pump",
+          "demo"
+        ],
+        "timezone": "browser",
+        "schemaVersion": 39,
+        "version": 1,
+        "time": {
+          "from": "now-15m",
+          "to": "now"
+        },
+        "refresh": "5s",
+        "editable": true,
+        "templating": {
+          "list": [
+            {
+              "name": "DS",
+              "label": "InfluxDB",
+              "type": "datasource",
+              "query": "influxdb",
+              "current": {},
+              "hide": 0
+            }
+          ]
+        },
+        "panels": [
+          {
+            "id": 1,
+            "type": "row",
+            "title": "Well 01 — status",
+            "collapsed": false,
+            "gridPos": {
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 1
+            },
+            "panels": []
+          },
+          {
+            "id": 2,
+            "title": "Well status",
+            "type": "stat",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 0,
+              "y": 1,
+              "w": 6,
+              "h": 5
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"status\")\n  |> last()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> keep(columns: [\"_time\", \"code\", \"cause\", \"score\"])"
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "mappings": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "normal",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "anomaly",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "pump wear",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "fluid pound",
+                        "color": "orange",
+                        "index": 3
+                      },
+                      "4": {
+                        "text": "gas lock",
+                        "color": "red",
+                        "index": 4
+                      },
+                      "5": {
+                        "text": "rod break",
+                        "color": "dark-red",
+                        "index": 5
+                      },
+                      "6": {
+                        "text": "no communication",
+                        "color": "purple",
+                        "index": 6
+                      }
+                    }
+                  }
+                ],
+                "color": {
+                  "mode": "thresholds"
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    }
+                  ]
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "/^codigo$/",
+                "values": false
+              },
+              "colorMode": "background",
+              "graphMode": "none",
+              "textMode": "value"
+            }
+          },
+          {
+            "id": 3,
+            "title": "Cause",
+            "type": "stat",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 6,
+              "y": 1,
+              "w": 10,
+              "h": 5
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"status\")\n  |> last()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> keep(columns: [\"_time\", \"code\", \"cause\", \"score\"])"
+              }
+            ],
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "/^causa$/",
+                "values": false
+              },
+              "colorMode": "none",
+              "graphMode": "none",
+              "textMode": "value"
+            },
+            "fieldConfig": {
+              "defaults": {
+                "noValue": "—"
+              },
+              "overrides": []
+            }
+          },
+          {
+            "id": 4,
+            "title": "Pump fill",
+            "type": "gauge",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 16,
+              "y": 1,
+              "w": 4,
+              "h": 5
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pumping\" and (r._field == \"pump_fill_pct\"))\n  |> last()\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])"
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "unit": "percent",
+                "min": 0,
+                "max": 100,
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 40
+                    },
+                    {
+                      "color": "green",
+                      "value": 70
+                    }
+                  ]
+                }
+              },
+              "overrides": []
+            }
+          },
+          {
+            "id": 5,
+            "title": "Gross flow",
+            "type": "stat",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 20,
+              "y": 1,
+              "w": 4,
+              "h": 5
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pumping\" and (r._field == \"gross_flow\"))\n  |> last()\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])"
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "unit": "m³/d",
+                "decimals": 1
+              },
+              "overrides": []
+            },
+            "options": {
+              "reduceOptions": {
+                "calcs": [
+                  "lastNotNull"
+                ],
+                "fields": "",
+                "values": false
+              },
+              "graphMode": "none"
+            }
+          },
+          {
+            "id": 6,
+            "title": "Status history",
+            "type": "state-timeline",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 0,
+              "y": 6,
+              "w": 24,
+              "h": 4
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"status\" and (r._field == \"code\"))\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])"
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "mappings": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "normal",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "anomaly",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "pump wear",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "fluid pound",
+                        "color": "orange",
+                        "index": 3
+                      },
+                      "4": {
+                        "text": "gas lock",
+                        "color": "red",
+                        "index": 4
+                      },
+                      "5": {
+                        "text": "rod break",
+                        "color": "dark-red",
+                        "index": 5
+                      },
+                      "6": {
+                        "text": "no communication",
+                        "color": "purple",
+                        "index": 6
+                      }
+                    }
+                  }
+                ],
+                "color": {
+                  "mode": "thresholds"
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    }
+                  ]
+                }
+              },
+              "overrides": []
+            },
+            "options": {
+              "showValue": "never",
+              "mergeValues": true,
+              "legend": {
+                "showLegend": false
+              }
+            }
+          },
+          {
+            "id": 7,
+            "type": "row",
+            "title": "Dynamometer card and pumping",
+            "collapsed": false,
+            "gridPos": {
+              "x": 0,
+              "y": 10,
+              "w": 24,
+              "h": 1
+            },
+            "panels": []
+          },
+          {
+            "id": 8,
+            "title": "Dynamometer card — last stroke vs. reference",
+            "type": "xychart",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 0,
+              "y": 11,
+              "w": 10,
+              "h": 12
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "import \"array\"\n\nref = array.from(rows: [{subDevice: \"p000\", load_ref_kN: 26.94},{subDevice: \"p001\", load_ref_kN: 27.26},{subDevice: \"p002\", load_ref_kN: 27.22},{subDevice: \"p003\", load_ref_kN: 27.36},{subDevice: \"p004\", load_ref_kN: 27.42},{subDevice: \"p005\", load_ref_kN: 27.91},{subDevice: \"p006\", load_ref_kN: 28.71},{subDevice: \"p007\", load_ref_kN: 29.21},{subDevice: \"p008\", load_ref_kN: 30.32},{subDevice: \"p009\", load_ref_kN: 31.42},{subDevice: \"p010\", load_ref_kN: 33.15},{subDevice: \"p011\", load_ref_kN: 35.24},{subDevice: \"p012\", load_ref_kN: 37.40},{subDevice: \"p013\", load_ref_kN: 41.15},{subDevice: \"p014\", load_ref_kN: 44.66},{subDevice: \"p015\", load_ref_kN: 48.68},{subDevice: \"p016\", load_ref_kN: 52.49},{subDevice: \"p017\", load_ref_kN: 57.03},{subDevice: \"p018\", load_ref_kN: 61.79},{subDevice: \"p019\", load_ref_kN: 66.21},{subDevice: \"p020\", load_ref_kN: 70.15},{subDevice: \"p021\", load_ref_kN: 72.87},{subDevice: \"p022\", load_ref_kN: 74.42},{subDevice: \"p023\", load_ref_kN: 74.16},{subDevice: \"p024\", load_ref_kN: 74.36},{subDevice: \"p025\", load_ref_kN: 74.38},{subDevice: \"p026\", load_ref_kN: 74.14},{subDevice: \"p027\", load_ref_kN: 74.77},{subDevice: \"p028\", load_ref_kN: 74.55},{subDevice: \"p029\", load_ref_kN: 74.80},{subDevice: \"p030\", load_ref_kN: 74.46},{subDevice: \"p031\", load_ref_kN: 74.55},{subDevice: \"p032\", load_ref_kN: 74.78},{subDevice: \"p033\", load_ref_kN: 74.97},{subDevice: \"p034\", load_ref_kN: 75.29},{subDevice: \"p035\", load_ref_kN: 75.33},{subDevice: \"p036\", load_ref_kN: 75.28},{subDevice: \"p037\", load_ref_kN: 75.26},{subDevice: \"p038\", load_ref_kN: 75.46},{subDevice: \"p039\", load_ref_kN: 75.96},{subDevice: \"p040\", load_ref_kN: 75.50},{subDevice: \"p041\", load_ref_kN: 75.78},{subDevice: \"p042\", load_ref_kN: 75.82},{subDevice: \"p043\", load_ref_kN: 75.31},{subDevice: \"p044\", load_ref_kN: 75.64},{subDevice: \"p045\", load_ref_kN: 75.87},{subDevice: \"p046\", load_ref_kN: 74.94},{subDevice: \"p047\", load_ref_kN: 75.25},{subDevice: \"p048\", load_ref_kN: 75.18},{subDevice: \"p049\", load_ref_kN: 74.86},{subDevice: \"p050\", load_ref_kN: 75.06},{subDevice: \"p051\", load_ref_kN: 74.78},{subDevice: \"p052\", load_ref_kN: 74.30},{subDevice: \"p053\", load_ref_kN: 74.76},{subDevice: \"p054\", load_ref_kN: 74.62},{subDevice: \"p055\", load_ref_kN: 74.61},{subDevice: \"p056\", load_ref_kN: 74.68},{subDevice: \"p057\", load_ref_kN: 74.38},{subDevice: \"p058\", load_ref_kN: 74.31},{subDevice: \"p059\", load_ref_kN: 73.98},{subDevice: \"p060\", load_ref_kN: 74.50},{subDevice: \"p061\", load_ref_kN: 74.26},{subDevice: \"p062\", load_ref_kN: 74.39},{subDevice: \"p063\", load_ref_kN: 74.29},{subDevice: \"p064\", load_ref_kN: 74.49},{subDevice: \"p065\", load_ref_kN: 74.73},{subDevice: \"p066\", load_ref_kN: 75.32},{subDevice: \"p067\", load_ref_kN: 74.63},{subDevice: \"p068\", load_ref_kN: 74.90},{subDevice: \"p069\", load_ref_kN: 75.45},{subDevice: \"p070\", load_ref_kN: 75.86},{subDevice: \"p071\", load_ref_kN: 75.73},{subDevice: \"p072\", load_ref_kN: 75.18},{subDevice: \"p073\", load_ref_kN: 75.07},{subDevice: \"p074\", load_ref_kN: 75.81},{subDevice: \"p075\", load_ref_kN: 75.53},{subDevice: \"p076\", load_ref_kN: 75.40},{subDevice: \"p077\", load_ref_kN: 75.87},{subDevice: \"p078\", load_ref_kN: 75.82},{subDevice: \"p079\", load_ref_kN: 75.48},{subDevice: \"p080\", load_ref_kN: 75.39},{subDevice: \"p081\", load_ref_kN: 75.31},{subDevice: \"p082\", load_ref_kN: 75.47},{subDevice: \"p083\", load_ref_kN: 75.09},{subDevice: \"p084\", load_ref_kN: 74.93},{subDevice: \"p085\", load_ref_kN: 74.81},{subDevice: \"p086\", load_ref_kN: 74.16},{subDevice: \"p087\", load_ref_kN: 74.78},{subDevice: \"p088\", load_ref_kN: 74.62},{subDevice: \"p089\", load_ref_kN: 74.45},{subDevice: \"p090\", load_ref_kN: 73.79},{subDevice: \"p091\", load_ref_kN: 74.12},{subDevice: \"p092\", load_ref_kN: 74.51},{subDevice: \"p093\", load_ref_kN: 73.89},{subDevice: \"p094\", load_ref_kN: 74.37},{subDevice: \"p095\", load_ref_kN: 74.76},{subDevice: \"p096\", load_ref_kN: 74.28},{subDevice: \"p097\", load_ref_kN: 75.13},{subDevice: \"p098\", load_ref_kN: 75.00},{subDevice: \"p099\", load_ref_kN: 74.96},{subDevice: \"p100\", load_ref_kN: 75.08},{subDevice: \"p101\", load_ref_kN: 75.30},{subDevice: \"p102\", load_ref_kN: 75.29},{subDevice: \"p103\", load_ref_kN: 75.63},{subDevice: \"p104\", load_ref_kN: 75.17},{subDevice: \"p105\", load_ref_kN: 75.10},{subDevice: \"p106\", load_ref_kN: 75.14},{subDevice: \"p107\", load_ref_kN: 74.30},{subDevice: \"p108\", load_ref_kN: 73.16},{subDevice: \"p109\", load_ref_kN: 72.31},{subDevice: \"p110\", load_ref_kN: 70.68},{subDevice: \"p111\", load_ref_kN: 67.94},{subDevice: \"p112\", load_ref_kN: 64.92},{subDevice: \"p113\", load_ref_kN: 61.92},{subDevice: \"p114\", load_ref_kN: 58.09},{subDevice: \"p115\", load_ref_kN: 53.77},{subDevice: \"p116\", load_ref_kN: 49.58},{subDevice: \"p117\", load_ref_kN: 44.14},{subDevice: \"p118\", load_ref_kN: 39.89},{subDevice: \"p119\", load_ref_kN: 34.70},{subDevice: \"p120\", load_ref_kN: 30.84},{subDevice: \"p121\", load_ref_kN: 28.19},{subDevice: \"p122\", load_ref_kN: 26.75},{subDevice: \"p123\", load_ref_kN: 26.53},{subDevice: \"p124\", load_ref_kN: 26.37},{subDevice: \"p125\", load_ref_kN: 26.32},{subDevice: \"p126\", load_ref_kN: 26.34},{subDevice: \"p127\", load_ref_kN: 26.49},{subDevice: \"p128\", load_ref_kN: 26.37},{subDevice: \"p129\", load_ref_kN: 26.57},{subDevice: \"p130\", load_ref_kN: 26.75},{subDevice: \"p131\", load_ref_kN: 26.73},{subDevice: \"p132\", load_ref_kN: 27.05},{subDevice: \"p133\", load_ref_kN: 27.14},{subDevice: \"p134\", load_ref_kN: 27.64},{subDevice: \"p135\", load_ref_kN: 27.35},{subDevice: \"p136\", load_ref_kN: 27.28},{subDevice: \"p137\", load_ref_kN: 27.40},{subDevice: \"p138\", load_ref_kN: 27.58},{subDevice: \"p139\", load_ref_kN: 27.89},{subDevice: \"p140\", load_ref_kN: 27.62},{subDevice: \"p141\", load_ref_kN: 27.82},{subDevice: \"p142\", load_ref_kN: 28.17},{subDevice: \"p143\", load_ref_kN: 27.04},{subDevice: \"p144\", load_ref_kN: 27.34},{subDevice: \"p145\", load_ref_kN: 27.61},{subDevice: \"p146\", load_ref_kN: 27.54},{subDevice: \"p147\", load_ref_kN: 27.39},{subDevice: \"p148\", load_ref_kN: 27.10},{subDevice: \"p149\", load_ref_kN: 27.23},{subDevice: \"p150\", load_ref_kN: 27.00},{subDevice: \"p151\", load_ref_kN: 26.67},{subDevice: \"p152\", load_ref_kN: 27.28},{subDevice: \"p153\", load_ref_kN: 26.64},{subDevice: \"p154\", load_ref_kN: 26.32},{subDevice: \"p155\", load_ref_kN: 26.35},{subDevice: \"p156\", load_ref_kN: 26.26},{subDevice: \"p157\", load_ref_kN: 26.27},{subDevice: \"p158\", load_ref_kN: 25.60},{subDevice: \"p159\", load_ref_kN: 26.18},{subDevice: \"p160\", load_ref_kN: 26.60},{subDevice: \"p161\", load_ref_kN: 26.12},{subDevice: \"p162\", load_ref_kN: 26.49},{subDevice: \"p163\", load_ref_kN: 26.85},{subDevice: \"p164\", load_ref_kN: 26.95},{subDevice: \"p165\", load_ref_kN: 27.24},{subDevice: \"p166\", load_ref_kN: 26.57},{subDevice: \"p167\", load_ref_kN: 27.05},{subDevice: \"p168\", load_ref_kN: 27.18},{subDevice: \"p169\", load_ref_kN: 27.55},{subDevice: \"p170\", load_ref_kN: 27.77},{subDevice: \"p171\", load_ref_kN: 26.92},{subDevice: \"p172\", load_ref_kN: 27.93},{subDevice: \"p173\", load_ref_kN: 27.34},{subDevice: \"p174\", load_ref_kN: 27.89},{subDevice: \"p175\", load_ref_kN: 27.34},{subDevice: \"p176\", load_ref_kN: 27.72},{subDevice: \"p177\", load_ref_kN: 27.92},{subDevice: \"p178\", load_ref_kN: 27.51},{subDevice: \"p179\", load_ref_kN: 27.49},{subDevice: \"p180\", load_ref_kN: 27.53},{subDevice: \"p181\", load_ref_kN: 27.24},{subDevice: \"p182\", load_ref_kN: 27.05},{subDevice: \"p183\", load_ref_kN: 27.31},{subDevice: \"p184\", load_ref_kN: 27.06},{subDevice: \"p185\", load_ref_kN: 26.60},{subDevice: \"p186\", load_ref_kN: 27.24},{subDevice: \"p187\", load_ref_kN: 26.17},{subDevice: \"p188\", load_ref_kN: 26.61},{subDevice: \"p189\", load_ref_kN: 26.25},{subDevice: \"p190\", load_ref_kN: 26.32},{subDevice: \"p191\", load_ref_kN: 26.46},{subDevice: \"p192\", load_ref_kN: 26.36},{subDevice: \"p193\", load_ref_kN: 26.50},{subDevice: \"p194\", load_ref_kN: 26.03},{subDevice: \"p195\", load_ref_kN: 26.13},{subDevice: \"p196\", load_ref_kN: 26.76},{subDevice: \"p197\", load_ref_kN: 26.49},{subDevice: \"p198\", load_ref_kN: 26.61},{subDevice: \"p199\", load_ref_kN: 26.63}])\n\nlive = from(bucket: \"pad01\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r._measurement == \"dynocard\" and (r._field == \"position_m\" or r._field == \"load_kN\"))\n  |> last()\n  |> pivot(rowKey: [\"subDevice\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"subDevice\", \"position_m\", \"load_kN\"])\n\njoin(tables: {l: live, r: ref}, on: [\"subDevice\"])\n  |> sort(columns: [\"subDevice\"])\n  |> drop(columns: [\"subDevice\"])"
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "unit": "kN",
+                "custom": {
+                  "show": "points",
+                  "pointSize": {
+                    "fixed": 4
+                  }
+                }
+              },
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "position_m"
+                  },
+                  "properties": [
+                    {
+                      "id": "unit",
+                      "value": "lengthm"
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "load_kN"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Última carrera"
+                    },
+                    {
+                      "id": "color",
+                      "value": {
+                        "mode": "fixed",
+                        "fixedColor": "red"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "load_ref_kN"
+                  },
+                  "properties": [
+                    {
+                      "id": "displayName",
+                      "value": "Referencia (normal)"
+                    },
+                    {
+                      "id": "color",
+                      "value": {
+                        "mode": "fixed",
+                        "fixedColor": "#8e8e8e"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": {
+              "mapping": "auto",
+              "series": [
+                {
+                  "frame": {
+                    "matcher": {
+                      "id": "byIndex",
+                      "options": 0
+                    }
+                  },
+                  "x": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "position_m"
+                    }
+                  }
+                }
+              ],
+              "legend": {
+                "showLegend": true,
+                "displayMode": "list",
+                "placement": "bottom"
+              },
+              "tooltip": {
+                "mode": "single",
+                "sort": "none"
+              }
+            },
+            "description": "Position (m) on X, load (kN) on Y. A single query joins the last stroke point by point with the reference card (same point index).",
+            "transformations": [
+              {
+                "id": "organize",
+                "options": {
+                  "excludeByName": {},
+                  "includeByName": {},
+                  "renameByName": {},
+                  "indexByName": {
+                    "position_m": 0,
+                    "load_kN": 1,
+                    "load_ref_kN": 2
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "title": "Rod loads",
+            "type": "timeseries",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 10,
+              "y": 11,
+              "w": 7,
+              "h": 6
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pumping\" and (r._field == \"max_load\" or r._field == \"min_load\"))\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])"
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "unit": "kN"
+              },
+              "overrides": []
+            }
+          },
+          {
+            "id": 10,
+            "title": "Flow and pump fill",
+            "type": "timeseries",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 17,
+              "y": 11,
+              "w": 7,
+              "h": 6
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pumping\" and (r._field == \"gross_flow\" or r._field == \"pump_fill_pct\"))\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])"
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {},
+              "overrides": [
+                {
+                  "matcher": {
+                    "id": "byName",
+                    "options": "pump_fill_pct"
+                  },
+                  "properties": [
+                    {
+                      "id": "unit",
+                      "value": "percent"
+                    },
+                    {
+                      "id": "custom.axisPlacement",
+                      "value": "right"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": 11,
+            "title": "Motor: current, torque and power",
+            "type": "timeseries",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 10,
+              "y": 17,
+              "w": 7,
+              "h": 6
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pumping\" and (r._field == \"motor_current\" or r._field == \"gearbox_torque\" or r._field == \"power_kw\"))\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])"
+              }
+            ]
+          },
+          {
+            "id": 12,
+            "title": "Wellhead: pressures and temperature",
+            "type": "timeseries",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 17,
+              "y": 17,
+              "w": 7,
+              "h": 6
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"pumping\" and (r._field == \"tubing_pressure\" or r._field == \"casing_pressure\" or r._field == \"wellhead_temp\"))\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])"
+              }
+            ]
+          },
+          {
+            "id": 13,
+            "type": "row",
+            "title": "Pad communications health",
+            "collapsed": false,
+            "gridPos": {
+              "x": 0,
+              "y": 23,
+              "w": 24,
+              "h": 1
+            },
+            "panels": []
+          },
+          {
+            "id": 14,
+            "title": "Packet loss",
+            "type": "timeseries",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 0,
+              "y": 24,
+              "w": 12,
+              "h": 6
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ping\" and r._field == \"packet_loss_percent\")\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"device\"])"
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "unit": "percent",
+                "min": 0,
+                "max": 100
+              },
+              "overrides": []
+            }
+          },
+          {
+            "id": 15,
+            "title": "Average latency",
+            "type": "timeseries",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "gridPos": {
+              "x": 12,
+              "y": 24,
+              "w": 12,
+              "h": 6
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "datasource": {
+                  "type": "influxdb",
+                  "uid": "${DS}"
+                },
+                "query": "from(bucket: \"pad01\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ping\" and r._field == \"avg_time\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"device\"])"
+              }
+            ],
+            "fieldConfig": {
+              "defaults": {
+                "unit": "ms"
+              },
+              "overrides": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
