@@ -92,3 +92,7 @@ docker compose -f docker-compose_dev.yml up --build
 ## Disclaimer
 
 The simulated values are plausible for a demo and do not come from a real well.
+
+## License
+
+This sample is released under the [Apache License 2.0](LICENSE).
